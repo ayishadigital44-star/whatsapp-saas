@@ -1,0 +1,53 @@
+generator client {
+ provider = "prisma-client-js"
+}
+
+datasource db {
+ provider = "postgresql"
+ url      = env("DATABASE_URL")
+}
+
+model User {
+ id             String   @id @default(cuid())
+ email          String   @unique
+ password       String
+ businessName   String
+ whatsappNumber String
+
+ categories Category[]
+ menuItems  MenuItem[]
+ orders     Order[]
+}
+
+model Category {
+ id     String @id @default(cuid())
+ name   String
+ userId String
+
+ user User @relation(fields: [userId], references: [id])
+
+ menuItems MenuItem[]
+}
+
+model MenuItem {
+ id         String @id @default(cuid())
+ name       String
+ price      Float
+ imageUrl   String?
+ videoUrl   String?
+
+ categoryId String
+ userId     String
+
+ category Category @relation(fields: [categoryId], references: [id])
+ user     User     @relation(fields: [userId], references: [id])
+}
+
+model Order {
+ id            String @id @default(cuid())
+ customerPhone String
+ userId        String
+ status        String @default("pending")
+
+ user User @relation(fields: [userId], references: [id])
+}
